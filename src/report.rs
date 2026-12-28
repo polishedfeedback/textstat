@@ -8,13 +8,13 @@ impl<'a> Report<'a> {
     }
 
     pub fn word_count(&self) -> usize {
-        let words = self.text.split(' ');
+        let words = self.text.split_whitespace();
         words.count()
     }
 
     pub fn longest_word(&self) -> Option<&'a str> {
         let mut text = "";
-        for word in self.text.split(' ') {
+        for word in self.text.split_whitespace() {
             if word.len() > text.len() {
                 text = word;
             }
@@ -31,24 +31,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn print_report_should_return_three_as_word_count() {
-        let r = Report {
-            text: "I love Rust",
-        };
+    fn word_count_counts_three_words() {
+        let r = Report::new("I love Rust");
         assert_eq!(r.word_count(), 3)
     }
 
     #[test]
-    fn print_report_should_return_the_longest_word() {
-        let r = Report {
-            text: "I really love Rust",
-        };
+    fn word_count_returns_zero_for_empty() {
+        let r = Report::new("");
+        assert_eq!(r.word_count(), 0)
+    }
+
+    #[test]
+    fn longest_word_returns_some_for_valid_text() {
+        let r = Report::new("I really love Rust");
         assert_eq!(r.longest_word(), Some("really"))
     }
 
     #[test]
-    fn print_report_should_return_none_for_longest_word() {
-        let r = Report { text: "" };
+    fn longest_word_returns_none_for_empty() {
+        let r = Report::new("");
         assert_eq!(r.longest_word(), None)
     }
 
