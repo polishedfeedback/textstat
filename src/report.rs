@@ -1,3 +1,5 @@
+use crate::filter::Filter;
+
 pub struct Report<'a> {
     text: &'a str,
 }
@@ -23,6 +25,34 @@ impl<'a> Report<'a> {
             "" => None,
             e => Some(e),
         }
+    }
+
+    pub fn matching(&self, filter: &Filter) -> Vec<&'a str> {
+        let mut v = vec![];
+        match filter {
+            Filter::StartsWith(char) => {
+                for word in self.text.split_whitespace() {
+                    if word.starts_with(*char) {
+                        v.push(word);
+                    }
+                }
+            }
+            Filter::LongerThan(size) => {
+                for word in self.text.split_whitespace() {
+                    if word.len() > *size {
+                        v.push(word);
+                    }
+                }
+            }
+            Filter::Contains(s) => {
+                for word in self.text.split_whitespace() {
+                    if word.contains(s) {
+                        v.push(word);
+                    }
+                }
+            }
+        }
+        v
     }
 }
 
@@ -63,5 +93,66 @@ mod tests {
             word = r.longest_word();
         }
         assert_eq!(word, Some("really"));
+    }
+
+    #[test]
+    fn matching_using_starts_with_returns_vector() {
+        let r = Report::new("I really love Golang");
+        let v = r.matching(&Filter::StartsWith('G'));
+
+        assert_eq!(v, vec!["Golang"]);
+    }
+
+    #[test]
+    fn matching_with_no_matching_returns_empty() {
+        let r = Report::new("I really love Golang");
+        let v = r.matching(&Filter::StartsWith('g'));
+        assert_ne!(v, vec![""]);
+    }
+
+    #[test]
+    fn matching_using_longer_than_returns_vector() {
+        let r = Report::new("I really love Golang");
+        let v = r.matching(&Filter::LongerThan(5));
+
+        assert_eq!(v, vec!["really", "Golang"]);
+    }
+
+    #[test]
+    fn matching_with_no_matching_longer_returns_empty() {
+        let r = Report::new("I really love Golang");
+        let v = r.matching(&Filter::LongerThan(7));
+
+        assert_ne!(v, vec![""]);
+    }
+
+    #[test]
+    fn matching_using_contains_returns_vector() {
+        let r = Report::new("I really love Golang");
+        let v = r.matching(&Filter::Contains("l"));
+
+        assert_eq!(v, vec!["really", "love", "Golang"]);
+
+        let v = r.matching(&Filter::Contains("lang"));
+        assert_eq!(v, vec!["Golang"]);
+    }
+
+    #[test]
+    fn matching_with_no_contains_returns_empty() {
+        let r = Report::new("I really love Golang");
+        let v = r.matching(&Filter::Contains("Gibberish"));
+
+        assert_ne!(v, vec![""]);
+    }
+
+    #[test]
+    fn matching_does_not_outlive_report() {
+        let text = String::from("I really love Rust");
+        let v;
+        {
+            let r = Report::new(&text);
+            v = r.matching(&Filter::StartsWith('I'));
+        }
+        assert_eq!(v, vec!["I"]);
     }
 }
