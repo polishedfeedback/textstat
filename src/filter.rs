@@ -14,7 +14,7 @@ impl Describe for Filter<'_> {
         match self {
             Filter::StartsWith(c) => format!("starts with {:?}", c),
             Filter::Contains(s) => format!("contains {:?}", s),
-            Filter::LongerThan(u) => format!("longer than {:?}", u),
+            Filter::LongerThan(u) => format!("longer than {} letters", u),
         }
     }
 }
@@ -40,6 +40,6 @@ mod tests {
     #[test]
     fn filter_using_longer_than_should_return_exact_string() {
         let f = Filter::LongerThan(4);
-        assert_eq!(f.describe(), "Filter: longer than 4");
+        assert_eq!(f.describe(), "Filter: longer than 4 letters");
     }
 }

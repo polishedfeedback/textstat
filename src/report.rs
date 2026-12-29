@@ -62,11 +62,11 @@ impl Describe for Report<'_> {
     }
     fn details(&self) -> String {
         let lw = match self.longest_word() {
-            Some(e) => e,
-            None => "",
+            Some(e) => format!("{} words, longest {:?}", self.word_count(), e),
+            None => format!("0 words"),
         };
 
-        format!("{} words, longest {:?}", self.word_count(), lw)
+        lw.to_string()
     }
 }
 
@@ -177,6 +177,6 @@ mod tests {
         assert_eq!(r.describe(), "Report: 2 words, longest \"hello\"");
 
         let r = Report::new("");
-        assert_eq!(r.describe(), "Report: 0 words, longest \"\"");
+        assert_eq!(r.describe(), "Report: 0 words");
     }
 }
