@@ -107,7 +107,7 @@ mod tests {
     fn matching_with_no_matching_returns_empty() {
         let r = Report::new("I really love Golang");
         let v = r.matching(&Filter::StartsWith('g'));
-        assert_ne!(v, vec![""]);
+        assert!(v.is_empty());
     }
 
     #[test]
@@ -123,7 +123,7 @@ mod tests {
         let r = Report::new("I really love Golang");
         let v = r.matching(&Filter::LongerThan(7));
 
-        assert_ne!(v, vec![""]);
+        assert!(v.is_empty());
     }
 
     #[test]
@@ -142,17 +142,18 @@ mod tests {
         let r = Report::new("I really love Golang");
         let v = r.matching(&Filter::Contains("Gibberish"));
 
-        assert_ne!(v, vec![""]);
+        assert!(v.is_empty());
     }
 
     #[test]
-    fn matching_does_not_outlive_report() {
+    fn matching_outlives_report() {
         let text = String::from("I really love Rust");
         let v;
         {
+            let needle = String::from("l");
             let r = Report::new(&text);
-            v = r.matching(&Filter::StartsWith('I'));
+            v = r.matching(&Filter::Contains(&needle));
         }
-        assert_eq!(v, vec!["I"]);
+        assert_eq!(v, vec!["really", "love"]);
     }
 }
