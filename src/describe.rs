@@ -35,7 +35,7 @@ mod tests {
         let expected = vec![
             "Filter: starts with 'C'",
             "Filter: contains \"He\"",
-            "Filter: longer than 4",
+            "Filter: longer than 4 letters",
         ];
 
         assert_eq!(describe_all(&items), expected);
