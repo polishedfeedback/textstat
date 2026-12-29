@@ -1,4 +1,4 @@
-use crate::filter::Filter;
+use crate::{describe::Describe, filter::Filter};
 
 pub struct Report<'a> {
     text: &'a str,
@@ -53,6 +53,20 @@ impl<'a> Report<'a> {
             }
         }
         v
+    }
+}
+
+impl Describe for Report<'_> {
+    fn kind(&self) -> &'static str {
+        "Report"
+    }
+    fn details(&self) -> String {
+        let lw = match self.longest_word() {
+            Some(e) => e,
+            None => "",
+        };
+
+        format!("{} words, longest {:?}", self.word_count(), lw)
     }
 }
 
@@ -155,5 +169,14 @@ mod tests {
             v = r.matching(&Filter::Contains(&needle));
         }
         assert_eq!(v, vec!["really", "love"]);
+    }
+
+    #[test]
+    fn describe_with_report_should_return_exact_string() {
+        let r = Report::new("hello world");
+        assert_eq!(r.describe(), "Report: 2 words, longest \"hello\"");
+
+        let r = Report::new("");
+        assert_eq!(r.describe(), "Report: 0 words, longest \"\"");
     }
 }
