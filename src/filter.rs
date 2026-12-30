@@ -1,5 +1,3 @@
-use std::usize;
-
 use crate::describe::Describe;
 
 #[derive(Debug, PartialEq)]
@@ -44,7 +42,7 @@ pub fn parse_filter(query: &str) -> Result<Filter<'_>, String> {
                 }
             }
             "contains" => {
-                if value == "" {
+                if value.is_empty() {
                     Err("contains needs a valid word to match".to_string())
                 } else {
                     Ok(Filter::Contains(value))
@@ -82,7 +80,8 @@ mod tests {
 
     #[test]
     fn parse_filter_longer_for_non_ascii_should_return_error() {
-        assert_eq!(parse_filter("longer:abc"), Err("not a number".to_string()))
+        assert_eq!(parse_filter("longer:abc"), Err("not a number".to_string()));
+        assert_eq!(parse_filter("longer:+5"), Err("not a number".to_string()))
     }
 
     #[test]
@@ -114,5 +113,29 @@ mod tests {
     #[test]
     fn parse_filter_using_longer_should_return_ok_for_valid_number() {
         assert_eq!(parse_filter("longer:4"), Ok(Filter::LongerThan(4)))
+    }
+
+    #[test]
+    fn parse_filter_without_a_colon_should_return_missing_err() {
+        assert_eq!(
+            parse_filter("unknown"),
+            Err("missing: ':' in query".to_string())
+        )
+    }
+
+    #[test]
+    fn parse_filter_with_an_unknown_command_should_return_unknown_err() {
+        assert_eq!(
+            parse_filter("blah:x"),
+            Err("unknown filter \"blah\"".to_string())
+        )
+    }
+
+    #[test]
+    fn parse_filter_using_start_without_a_char_should_return_err() {
+        assert_eq!(
+            parse_filter("starts:"),
+            Err("starts needs exactly one letter".to_string())
+        )
     }
 }
