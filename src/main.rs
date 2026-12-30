@@ -2,23 +2,25 @@ mod describe;
 mod filter;
 mod report;
 
-use crate::describe::describe_all;
-use crate::filter::Filter;
+use crate::describe::Describe;
+use crate::filter::parse_filter;
 use crate::report::Report;
 
 fn main() {
-    let items = vec![
-        Filter::StartsWith('C'),
-        Filter::Contains("He"),
-        Filter::LongerThan(4),
-    ];
+    let text = "Rust is fast and Rustaceans love it, really love it";
+    let r = Report::new(&text);
 
-    let items2 = vec![
-        Report::new("Hello, world"),
-        Report::new("WGAS"),
-        Report::new(""),
-    ];
+    println!("{}", r.describe());
 
-    println!("{:?}", describe_all(&items));
-    println!("{:?}", describe_all(&items2));
+    let queries = vec!["starts:R", "longer:5", "contains:ove", "blah:x"];
+
+    for query in queries {
+        match parse_filter(query) {
+            Ok(t) => {
+                let res = r.matching(&t);
+                println!("{res:?}");
+            }
+            Err(e) => println!("{e}"),
+        }
+    }
 }
