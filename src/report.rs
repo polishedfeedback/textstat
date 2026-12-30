@@ -61,12 +61,10 @@ impl Describe for Report<'_> {
         "Report"
     }
     fn details(&self) -> String {
-        let lw = match self.longest_word() {
+        match self.longest_word() {
             Some(e) => format!("{} words, longest {:?}", self.word_count(), e),
-            None => format!("0 words"),
-        };
-
-        lw.to_string()
+            None => "0 words".to_string(),
+        }
     }
 }
 
